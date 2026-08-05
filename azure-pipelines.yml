@@ -24,32 +24,36 @@ stages:
   displayName: Create Azure DevOps Repository
 
   jobs:
-  - job: Terraform
-    displayName: Terraform
+- job: Terraform
+  displayName: Terraform
 
-    steps:
+  steps:
 
-    - checkout: self
-      persistCredentials: true
+  - checkout: self
+    persistCredentials: true
 
-    - script: terraform init
-      displayName: Terraform Init
+  # ADD THIS BLOCK
+  - script: |
+      echo "===== Current Directory ====="
+      pwd
 
-    - script: terraform validate
-      displayName: Terraform Validate
+      echo ""
+      echo "===== Repository Files ====="
+      ls -la
 
-    - script: |
-        terraform plan \
-          -var="repo_name=${{ parameters.repositoryName }}" \
-          -var="pat=$(AZDO_PAT)"
-      displayName: Terraform Plan
+      echo ""
+      echo "===== main.tf ====="
+      cat main.tf
 
-    - script: |
-        terraform apply \
-          -auto-approve \
-          -var="repo_name=${{ parameters.repositoryName }}" \
-          -var="pat=$(AZDO_PAT)"
-      displayName: Terraform Apply
+      echo ""
+      echo "===== Latest Commit ====="
+      git log --oneline -1
+    displayName: Debug Checked-Out Files
+
+  # KEEP THE REST AS IT IS
+  - script: |
+      terraform init
+    displayName: Terraform Init
 
 # ============================================================
 # Stage 2 - Populate Repository
