@@ -6,32 +6,89 @@ parameters:
   type: string
 
 pool:
-  name: Default      # Replace with your self-hosted agent pool name
+  name: Default   # Change if your self-hosted agent pool has another name
+
+variables:
+- name: TF_IN_AUTOMATION
+  value: "true"
+
+- name: AZDO_USERNAME
+  value: BankMasrProject
 
 stages:
+
+# ============================================================
+# Stage 1 - Create Repository
+# ============================================================
+
 - stage: CreateRepository
-  displayName: Create Repository
+  displayName: Create Azure DevOps Repository
 
   jobs:
+
   - job: Terraform
-    displayName: Run Terraform
+
+    displayName: Terraform
 
     steps:
-    - checkout: self
 
-    - script: terraform init
+    - checkout: self
+      persistCredentials: true
+
+    - script: |
+        terraform init
       displayName: Terraform Init
 
-    - script: terraform validate
+    - script: |
+        terraform validate
       displayName: Terraform Validate
 
     - script: |
         terraform plan \
-          -var="repo_name=${{ parameters.repositoryName }}"
+          -var="repo_name=${{ parameters.repositoryName }}" \
+          -var="pat=$(AZDO_PAT)"
       displayName: Terraform Plan
+
+      env:
+        AZDO_PAT: $(AZDO_PAT)
 
     - script: |
         terraform apply \
           -auto-approve \
-          -var="repo_name=${{ parameters.repositoryName }}"
+          -var="repo_name=${{ parameters.repositoryName }}" \
+          -var="pat=$(AZDO_PAT)"
       displayName: Terraform Apply
+
+      env:
+        AZDO_PAT: $(AZDO_PAT)
+
+# ============================================================
+# Stage 2 - Populate Repository
+# ============================================================
+
+- stage: PopulateRepository
+
+  displayName: Populate Repository
+
+  dependsOn: CreateRepository
+
+  jobs:
+
+  - job: Populate
+
+    displayName: Copy Project Template
+
+    steps:
+
+    - checkout: self
+      persistCredentials: true
+
+    - script: |
+        chmod +x scripts/populate_repo.sh
+
+        ./scripts/populate_repo.sh "${{ parameters.repositoryName }}"
+      displayName: Populate Repository
+
+      env:
+        AZDO_USERNAME: $(AZDO_USERNAME)
+        AZDO_PAT: $(AZDO_PAT)
