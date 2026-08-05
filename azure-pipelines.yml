@@ -24,36 +24,58 @@ stages:
   displayName: Create Azure DevOps Repository
 
   jobs:
-- job: Terraform
-  displayName: Terraform
 
-  steps:
+  - job: Terraform
+    displayName: Terraform
 
-  - checkout: self
-    persistCredentials: true
+    steps:
 
-  # ADD THIS BLOCK
-  - script: |
-      echo "===== Current Directory ====="
-      pwd
+    - checkout: self
+      persistCredentials: true
 
-      echo ""
-      echo "===== Repository Files ====="
-      ls -la
+    - script: |
+        echo "===== Current Directory ====="
+        pwd
 
-      echo ""
-      echo "===== main.tf ====="
-      cat main.tf
+        echo ""
+        echo "===== Repository Files ====="
+        ls -la
 
-      echo ""
-      echo "===== Latest Commit ====="
-      git log --oneline -1
-    displayName: Debug Checked-Out Files
+        echo ""
+        echo "===== main.tf ====="
+        cat main.tf
 
-  # KEEP THE REST AS IT IS
-  - script: |
-      terraform init
-    displayName: Terraform Init
+        echo ""
+        echo "===== Latest Commit ====="
+        git log --oneline -1
+      displayName: Debug Checked-Out Files
+
+    - script: |
+        terraform init
+      displayName: Terraform Init
+
+    - script: |
+        terraform validate
+      displayName: Terraform Validate
+
+    - script: |
+        terraform plan \
+          -var="repo_name=${{ parameters.repositoryName }}" \
+          -var="pat=$(AZDO_PAT)"
+      displayName: Terraform Plan
+
+      env:
+        AZDO_PAT: $(AZDO_PAT)
+
+    - script: |
+        terraform apply \
+          -auto-approve \
+          -var="repo_name=${{ parameters.repositoryName }}" \
+          -var="pat=$(AZDO_PAT)"
+      displayName: Terraform Apply
+
+      env:
+        AZDO_PAT: $(AZDO_PAT)
 
 # ============================================================
 # Stage 2 - Populate Repository
@@ -64,6 +86,7 @@ stages:
   dependsOn: CreateRepository
 
   jobs:
+
   - job: Populate
     displayName: Populate Repository
 
@@ -81,7 +104,7 @@ stages:
         ls -la
 
         echo ""
-        echo "===== Scripts ====="
+        echo "===== Scripts Folder ====="
         ls -la scripts
 
         chmod +x scripts/populate_repo.sh
