@@ -32,7 +32,7 @@ rm -f README.md
 
 echo "Copying template..."
 
-cp -a "${WORKSPACE}/template/." .
+cp -a "${WORKSPACE}/templates/." .
 
 echo "Git status..."
 
