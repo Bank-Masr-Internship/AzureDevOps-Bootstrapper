@@ -27,6 +27,8 @@ git clone "https://user:${AZDO_PAT}@dev.azure.com/${ORG_NAME}/${PROJECT_NAME}/_g
 
 cd "${REPO_NAME}"
 
+git checkout -B main
+
 echo "Removing default README..."
 
 rm -f README.md
