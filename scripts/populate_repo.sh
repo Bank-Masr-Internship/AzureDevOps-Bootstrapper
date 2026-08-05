@@ -2,7 +2,7 @@
 
 set -ex
 
-REPO_NAME="$1"
+REPO_NAME="$(echo "$1" | xargs)"
 
 ORG_NAME="BankMasrProject"
 PROJECT_NAME="Bank_Masr"
