@@ -9,11 +9,10 @@ pool:
   name: Default   # Change if your self-hosted agent pool has another name
 
 variables:
+- group: Terraform-Secrets
+
 - name: TF_IN_AUTOMATION
   value: "true"
-
-- name: AZDO_USERNAME
-  value: BankMasrProject
 
 stages:
 
