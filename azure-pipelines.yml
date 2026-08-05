@@ -62,15 +62,17 @@ stages:
         AZDO_PAT: $(AZDO_PAT)
 
 # ============================================================
-# Stage 2 - Populate Repository
+# Stage 2 - Debug Repository
 # ============================================================
 
 - stage: PopulateRepository
-  displayName: Populate Repository
+  displayName: Debug Populate Repository
   dependsOn: CreateRepository
 
   jobs:
-  - job: Populate
+
+  - job: DebugWorkspace
+    displayName: Debug Workspace
 
     steps:
 
@@ -78,21 +80,27 @@ stages:
       persistCredentials: true
 
     - script: |
+        echo "======================================"
+        echo "Current Directory"
+        echo "======================================"
         pwd
-        echo "========================"
-        echo "Repository contents"
-        echo "========================"
-        ls -la
-        echo
-        echo "========================"
-        echo "Scripts folder"
-        echo "========================"
-        ls -la scripts || true
-        echo
-        echo "========================"
-        find . -maxdepth 3
-      displayName: Debug Workspace
 
-      env:
-        AZDO_USERNAME: $(AZDO_USERNAME)
-        AZDO_PAT: $(AZDO_PAT)
+        echo
+        echo "======================================"
+        echo "Root Files"
+        echo "======================================"
+        ls -la
+
+        echo
+        echo "======================================"
+        echo "Scripts Folder"
+        echo "======================================"
+        ls -la scripts || true
+
+        echo
+        echo "======================================"
+        echo "Repository Tree"
+        echo "======================================"
+        find .
+
+      displayName: Debug Workspace
