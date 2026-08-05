@@ -1,0 +1,4 @@
+parameters:
+- name: repositoryName
+  displayName: "Repository Name"
+  type: string
