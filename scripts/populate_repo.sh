@@ -10,9 +10,9 @@ TEMPLATE_REPO="Project-Template"
 
 WORKDIR=$(mktemp -d)
 
-echo "======================================"
+echo "========================================="
 echo "Repository : $REPO_NAME"
-echo "======================================"
+echo "========================================="
 
 cd "$WORKDIR"
 
@@ -24,26 +24,28 @@ echo "Cloning new repository..."
 
 git clone "https://${AZDO_USERNAME}:${AZDO_PAT}@dev.azure.com/${ORG_NAME}/${PROJECT_NAME}/_git/${REPO_NAME}"
 
-echo "Copying template..."
+echo "Entering new repository..."
 
-shopt -s dotglob
+cd "$REPO_NAME"
 
-cp -R "${TEMPLATE_REPO}/"* "${REPO_NAME}/"
+echo "Removing default README..."
 
-cd "${REPO_NAME}"
+rm -f README.md
 
-echo "Removing copied .git..."
+echo "Copying project template..."
 
-rm -rf .git
+cp -R ../${TEMPLATE_REPO}/* .
 
-git init
+echo "Copying hidden files..."
+
+find ../${TEMPLATE_REPO} -maxdepth 1 -type f -name ".*" ! -name ".git" -exec cp {} . \;
+
+echo "Configuring Git..."
 
 git config user.name "Azure DevOps Bootstrapper"
 git config user.email "bootstrapper@local"
 
-git remote add origin "https://${AZDO_USERNAME}:${AZDO_PAT}@dev.azure.com/${ORG_NAME}/${PROJECT_NAME}/_git/${REPO_NAME}"
-
-git checkout -b main
+echo "Adding files..."
 
 git add .
 
@@ -51,12 +53,21 @@ if git diff --cached --quiet
 then
     echo "Nothing to commit."
 else
+    echo "Creating initial commit..."
+
     git commit -m "Initial project template"
-    git push -u origin main --force
+
+    echo "Pushing..."
+
+    git push origin main
 fi
+
+echo "Cleaning..."
 
 cd ~
 
 rm -rf "$WORKDIR"
 
+echo "========================================="
 echo "Repository populated successfully."
+echo "========================================="
