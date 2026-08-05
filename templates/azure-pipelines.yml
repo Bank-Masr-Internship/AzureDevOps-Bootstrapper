@@ -1,0 +1,100 @@
+trigger: none
+
+parameters:
+- name: repositoryName
+  displayName: Repository Name
+  type: string
+
+pool:
+  name: Default        # Replace with your self-hosted agent pool
+
+variables:
+- name: TF_IN_AUTOMATION
+  value: "true"
+
+stages:
+
+# ======================================================
+# Stage 1 - Create Repository
+# ======================================================
+
+- stage: CreateRepository
+  displayName: Create Azure DevOps Repository
+
+  jobs:
+
+  - job: Terraform
+
+    steps:
+
+    - checkout: self
+      persistCredentials: true
+
+    - script: |
+        terraform init
+      displayName: Terraform Init
+
+    - script: |
+        terraform validate
+      displayName: Terraform Validate
+
+    - script: |
+        terraform plan \
+          -var="repo_name=${{ parameters.repositoryName }}"
+      displayName: Terraform Plan
+
+    - script: |
+        terraform apply \
+          -auto-approve \
+          -var="repo_name=${{ parameters.repositoryName }}"
+      displayName: Terraform Apply
+
+
+# ======================================================
+# Stage 2 - Populate Repository
+# ======================================================
+
+- stage: PopulateRepository
+
+  dependsOn: CreateRepository
+
+  jobs:
+
+  - job: Populate
+
+    steps:
+
+    - checkout: self
+      persistCredentials: true
+
+    - script: |
+        chmod +x scripts/populate_repo.sh
+
+        ./scripts/populate_repo.sh \
+        "${{ parameters.repositoryName }}"
+      displayName: Populate Repository
+
+
+# ======================================================
+# Stage 3 - Create Branches
+# ======================================================
+
+- stage: CreateBranches
+
+  dependsOn: PopulateRepository
+
+  jobs:
+
+  - job: Branches
+
+    steps:
+
+    - checkout: self
+      persistCredentials: true
+
+    - script: |
+        chmod +x scripts/create_branches.sh
+
+        ./scripts/create_branches.sh \
+        "${{ parameters.repositoryName }}"
+      displayName: Create Git Branches
