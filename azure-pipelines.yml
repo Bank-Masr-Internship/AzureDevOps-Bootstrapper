@@ -66,16 +66,11 @@ stages:
 # ============================================================
 
 - stage: PopulateRepository
-
   displayName: Populate Repository
-
   dependsOn: CreateRepository
 
   jobs:
-
   - job: Populate
-
-    displayName: Copy Project Template
 
     steps:
 
@@ -83,10 +78,20 @@ stages:
       persistCredentials: true
 
     - script: |
-        chmod +x scripts/populate_repo.sh
-
-        ./scripts/populate_repo.sh "${{ parameters.repositoryName }}"
-      displayName: Populate Repository
+        pwd
+        echo "========================"
+        echo "Repository contents"
+        echo "========================"
+        ls -la
+        echo
+        echo "========================"
+        echo "Scripts folder"
+        echo "========================"
+        ls -la scripts || true
+        echo
+        echo "========================"
+        find . -maxdepth 3
+      displayName: Debug Workspace
 
       env:
         AZDO_USERNAME: $(AZDO_USERNAME)
