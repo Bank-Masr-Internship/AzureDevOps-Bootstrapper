@@ -1,4 +1,37 @@
+trigger: none
+
 parameters:
 - name: repositoryName
-  displayName: "Repository Name"
+  displayName: Repository Name
   type: string
+
+pool:
+  name: Default      # Replace with your self-hosted agent pool name
+
+stages:
+- stage: CreateRepository
+  displayName: Create Repository
+
+  jobs:
+  - job: Terraform
+    displayName: Run Terraform
+
+    steps:
+    - checkout: self
+
+    - script: terraform init
+      displayName: Terraform Init
+
+    - script: terraform validate
+      displayName: Terraform Validate
+
+    - script: |
+        terraform plan \
+          -var="repo_name=${{ parameters.repositoryName }}"
+      displayName: Terraform Plan
+
+    - script: |
+        terraform apply \
+          -auto-approve \
+          -var="repo_name=${{ parameters.repositoryName }}"
+      displayName: Terraform Apply
