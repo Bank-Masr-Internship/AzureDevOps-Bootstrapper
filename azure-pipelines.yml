@@ -6,7 +6,7 @@ parameters:
   type: string
 
 pool:
-  name: Default   # Change if your self-hosted agent pool has another name
+  name: Default
 
 variables:
 - group: Terraform-Secrets
@@ -24,9 +24,7 @@ stages:
   displayName: Create Azure DevOps Repository
 
   jobs:
-
   - job: Terraform
-
     displayName: Terraform
 
     steps:
@@ -34,12 +32,10 @@ stages:
     - checkout: self
       persistCredentials: true
 
-    - script: |
-        terraform init
+    - script: terraform init
       displayName: Terraform Init
 
-    - script: |
-        terraform validate
+    - script: terraform validate
       displayName: Terraform Validate
 
     - script: |
@@ -48,9 +44,6 @@ stages:
           -var="pat=$(AZDO_PAT)"
       displayName: Terraform Plan
 
-      env:
-        AZDO_PAT: $(AZDO_PAT)
-
     - script: |
         terraform apply \
           -auto-approve \
@@ -58,21 +51,17 @@ stages:
           -var="pat=$(AZDO_PAT)"
       displayName: Terraform Apply
 
-      env:
-        AZDO_PAT: $(AZDO_PAT)
-
 # ============================================================
-# Stage 2 - Debug Repository
+# Stage 2 - Populate Repository
 # ============================================================
 
 - stage: PopulateRepository
-  displayName: Debug Populate Repository
+  displayName: Populate Repository
   dependsOn: CreateRepository
 
   jobs:
-
-  - job: DebugWorkspace
-    displayName: Debug Workspace
+  - job: Populate
+    displayName: Populate Repository
 
     steps:
 
@@ -80,27 +69,22 @@ stages:
       persistCredentials: true
 
     - script: |
-        echo "======================================"
-        echo "Current Directory"
-        echo "======================================"
+        echo "===== Current Directory ====="
         pwd
 
-        echo
-        echo "======================================"
-        echo "Root Files"
-        echo "======================================"
+        echo ""
+        echo "===== Repository Files ====="
         ls -la
 
-        echo
-        echo "======================================"
-        echo "Scripts Folder"
-        echo "======================================"
-        ls -la scripts || true
+        echo ""
+        echo "===== Scripts ====="
+        ls -la scripts
 
-        echo
-        echo "======================================"
-        echo "Repository Tree"
-        echo "======================================"
-        find .
+        chmod +x scripts/populate_repo.sh
 
-      displayName: Debug Workspace
+        bash -x scripts/populate_repo.sh "${{ parameters.repositoryName }}"
+      displayName: Populate Repository
+
+      env:
+        AZDO_PAT: $(AZDO_PAT)
+        AZDO_USERNAME: $(AZDO_USERNAME)
