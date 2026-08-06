@@ -1,65 +1,62 @@
-#!/bin/bash
+terraform {
+  required_providers {
+    azuredevops = {
+      source  = "microsoft/azuredevops"
+      version = "~> 1.0"
+    }
+  }
+}
 
-set -ex
+data "azuredevops_project" "project" {
+  name = var.project_name
+}
 
-REPO_NAME="$(echo "$1" | xargs)"
+resource "azuredevops_git_repository" "repo" {
+  project_id = data.azuredevops_project.project.id
+  name       = var.repo_name
 
-ORG_NAME="BankMasrProject"
-PROJECT_NAME="Bank_Masr"
+  initialization {
+    init_type = "Clean"
+  }
+}
 
-WORKSPACE="$(pwd)"
+resource "null_resource" "populate_repository" {
 
-echo "======================================"
-echo "Repository : ${REPO_NAME}"
-echo "======================================"
+  depends_on = [
+    azuredevops_git_repository.repo
+  ]
 
-TMP_DIR=$(mktemp -d)
-cd "${TMP_DIR}"
+  triggers = {
+    repo = azuredevops_git_repository.repo.name
+  }
 
-echo "Cloning repository..."
+  provisioner "local-exec" {
 
-git clone "https://user:${AZDO_PAT}@dev.azure.com/${ORG_NAME}/${PROJECT_NAME}/_git/${REPO_NAME}"
+    command = "bash scripts/populate_repo.sh ${azuredevops_git_repository.repo.name}"
 
-cd "${REPO_NAME}"
+    environment = {
+      AZDO_PAT = var.pat
+    }
+  }
+}
 
-echo "Current branch:"
-git branch --show-current
+resource "null_resource" "create_branches" {
 
-echo "Switching to main..."
+  depends_on = [
+    null_resource.populate_repository
+  ]
 
-git checkout main
+  triggers = {
+    repo = azuredevops_git_repository.repo.name
+  }
 
-echo "Removing README..."
+  provisioner "local-exec" {
 
-rm -f README.md
+    command = "bash scripts/create_branches.sh ${azuredevops_git_repository.repo.name}"
 
-echo "Copying template..."
-
-cp -a "${WORKSPACE}/templates/." .
-
-echo "Files copied:"
-find .
-
-git config user.name "Azure DevOps Bootstrapper"
-git config user.email "bootstrapper@local"
-
-git add .
-
-git status
-
-if git diff --cached --quiet
-then
-    echo "No changes."
-else
-    git commit -m "Initial project structure"
-
-    echo "Pushing to main..."
-
-    git push origin main
-fi
-
-cd /
-
-rm -rf "${TMP_DIR}"
-
-echo "Done."
+    environment = {
+      AZDO_PAT      = var.pat
+      AZDO_USERNAME = "user"
+    }
+  }
+}
