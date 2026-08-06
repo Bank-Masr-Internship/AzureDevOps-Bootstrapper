@@ -23,11 +23,18 @@ echo "Cloning repository..."
 git clone "https://user:${AZDO_PAT}@dev.azure.com/${ORG_NAME}/${PROJECT_NAME}/_git/${REPO_NAME}"
 
 cd "${REPO_NAME}"
-git fetch origin
-git checkout main
 
 echo "Current branch after clone:"
-git branch
+git branch || true
+
+git config user.name "Azure DevOps Bootstrapper"
+git config user.email "bootstrapper@local"
+
+# If the repository is empty, create the first branch.
+if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+    echo "Repository is empty. Creating initial main branch..."
+    git checkout --orphan main
+fi
 
 echo "Removing default README..."
 rm -f README.md
@@ -45,9 +52,6 @@ cp -a "${WORKSPACE}/templates/." .
 
 echo "Repository contents after copy:"
 find .
-
-git config user.name "Azure DevOps Bootstrapper"
-git config user.email "bootstrapper@local"
 
 git add .
 
@@ -70,7 +74,7 @@ else
 
     echo "Pushing..."
 
-    git push -u origin main
+    git push -u origin HEAD:main
 fi
 
 cd /
