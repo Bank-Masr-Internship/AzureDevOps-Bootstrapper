@@ -7,6 +7,10 @@ REPO_NAME="$1"
 ORG_NAME="${AZDO_ORG}"
 PROJECT_NAME="${AZDO_PROJECT}"
 
+echo "ORG_NAME=[$ORG_NAME]"
+echo "PROJECT_NAME=[$PROJECT_NAME]"
+echo "REPO_NAME=[$REPO_NAME]"
+
 WORKDIR=$(mktemp -d)
 
 cd "$WORKDIR"
@@ -18,6 +22,8 @@ cd "$REPO_NAME"
 git config user.name "Azure DevOps Bootstrapper"
 git config user.email "bootstrapper@local"
 
+git checkout main
+
 for branch in develop test staging production
 do
     git checkout -b "$branch"
@@ -25,7 +31,7 @@ do
     git checkout main
 done
 
-cd ~
+cd /
 
 rm -rf "$WORKDIR"
 
