@@ -23,6 +23,7 @@ echo "Cloning repository..."
 git clone "https://user:${AZDO_PAT}@dev.azure.com/${ORG_NAME}/${PROJECT_NAME}/_git/${REPO_NAME}"
 
 cd "${REPO_NAME}"
+git checkout --orphan main
 
 echo "Current branch after clone:"
 git branch
@@ -68,7 +69,7 @@ else
 
     echo "Pushing..."
 
-    git push -u origin HEAD
+    git push -u origin main
 fi
 
 cd /
