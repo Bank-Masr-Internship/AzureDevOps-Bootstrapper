@@ -7,7 +7,7 @@ resource "azuredevops_git_repository" "repo" {
   name       = var.repo_name
 
   initialization {
-    init_type = "Clean"
+    init_type = "Uninitialized"
   }
 }
 
