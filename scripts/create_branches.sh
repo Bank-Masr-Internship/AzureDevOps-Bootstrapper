@@ -22,6 +22,7 @@ cd "$REPO_NAME"
 git config user.name "Azure DevOps Bootstrapper"
 git config user.email "bootstrapper@local"
 
+git fetch origin
 git checkout main
 
 for branch in develop test staging production
