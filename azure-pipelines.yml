@@ -14,6 +14,12 @@ variables:
 - name: TF_IN_AUTOMATION
   value: "true"
 
+- name: AZDO_ORG
+  value: BankMasrProject
+
+- name: AZDO_PROJECT
+  value: Bank_Masr
+
 stages:
 
 # ============================================================
@@ -113,5 +119,7 @@ stages:
       displayName: Populate Repository
 
       env:
-        AZDO_PAT: $(AZDO_PAT)
-        AZDO_USERNAME: $(AZDO_USERNAME)
+       AZDO_PAT: $(AZDO_PAT)
+       AZDO_USERNAME: $(AZDO_USERNAME)
+       AZDO_ORG: $(AZDO_ORG)
+       AZDO_PROJECT: $(AZDO_PROJECT)
