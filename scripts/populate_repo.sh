@@ -4,8 +4,8 @@ set -ex
 
 REPO_NAME="$(echo "$1" | xargs)"
 
-ORG_NAME="BankMasrProject"
-PROJECT_NAME="Bank_Masr"
+ORG_NAME="${AZDO_ORG}"
+PROJECT_NAME="${AZDO_PROJECT}"
 
 WORKSPACE="$(pwd)"
 
