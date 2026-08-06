@@ -26,26 +26,32 @@ resource "null_resource" "populate_repository" {
     command = "bash scripts/populate_repo.sh ${azuredevops_git_repository.repo.name}"
 
     environment = {
-      AZDO_PAT = var.pat
-    }
-  }
-}
-
-resource "null_resource" "populate_repository" {
-
-  depends_on = [
-    azuredevops_git_repository.repo
-  ]
-
-  provisioner "local-exec" {
-
-    command = "bash scripts/populate_repo.sh ${azuredevops_git_repository.repo.name}"
-
-    environment = {
       AZDO_PAT     = var.pat
       AZDO_ORG     = "BankMasrProject"
       AZDO_PROJECT = var.project_name
     }
   }
- }
+}
+
+resource "null_resource" "create_branches" {
+
+  depends_on = [
+    null_resource.populate_repository
+  ]
+
+  triggers = {
+    repo = azuredevops_git_repository.repo.name
+  }
+
+  provisioner "local-exec" {
+
+    command = "bash scripts/create_branches.sh ${azuredevops_git_repository.repo.name}"
+
+    environment = {
+      AZDO_PAT      = var.pat
+      AZDO_ORG      = "BankMasrProject"
+      AZDO_PROJECT  = var.project_name
+      AZDO_USERNAME = "user"
+    }
+  }
 }
