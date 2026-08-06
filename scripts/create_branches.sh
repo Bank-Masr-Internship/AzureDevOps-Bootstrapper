@@ -4,8 +4,8 @@ set -e
 
 REPO_NAME="$1"
 
-ORG_NAME="BankMasrProject"
-PROJECT_NAME="Bank_Masr"
+ORG_NAME="${AZDO_ORG}"
+PROJECT_NAME="${AZDO_PROJECT}"
 
 WORKDIR=$(mktemp -d)
 
