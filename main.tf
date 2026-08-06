@@ -40,23 +40,21 @@ resource "null_resource" "populate_repository" {
   }
 }
 
-resource "null_resource" "create_branches" {
+resource "null_resource" "populate_repository" {
 
   depends_on = [
-    null_resource.populate_repository
+    azuredevops_git_repository.repo
   ]
-
-  triggers = {
-    repo = azuredevops_git_repository.repo.name
-  }
 
   provisioner "local-exec" {
 
-    command = "bash scripts/create_branches.sh ${azuredevops_git_repository.repo.name}"
+    command = "bash scripts/populate_repo.sh ${azuredevops_git_repository.repo.name}"
 
     environment = {
-      AZDO_PAT      = var.pat
-      AZDO_USERNAME = "user"
+      AZDO_PAT     = var.pat
+      AZDO_ORG     = "BankMasrProject"
+      AZDO_PROJECT = var.project_name
     }
   }
+ }
 }
